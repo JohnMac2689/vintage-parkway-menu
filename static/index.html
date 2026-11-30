@@ -111,6 +111,7 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f0f1f3;color:#202124}
   <div>This institution is an equal opportunity provider.</div>
 </div>
 </main>
+<script src="/static/food-matching.js"></script>
 <script>
 const zone = "America/Los_Angeles";
 let currentDate = "";
@@ -175,7 +176,8 @@ const photoChoices = {
     ["menu-l-cheese-fruit.jpg","Cheese and fruit",/cheese and fruit|string cheese/i]
   ]
 };
-function updatePhotos(meal, items) {
+
+function oldUpdatePhotos(meal, items) {
   const el = document.getElementById(meal + "-photos");
   el.replaceChildren();
   const choices = photoChoices[meal];
