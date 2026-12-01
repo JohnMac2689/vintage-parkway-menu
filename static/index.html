@@ -67,6 +67,68 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f0f1f3;color:#202124}
   flex-shrink: 0;
   padding: 0.2vh 0;
 }
+/* WINTER WONDERLAND HOLIDAY THEME */
+
+#holiday-border {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 5px solid #a5d8ff;
+  box-shadow:
+    inset 0 0 14px #dff6ff,
+    inset 0 0 5px #ffffff;
+}
+
+.holiday-light {
+  position: absolute;
+  width: 11px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--light-color);
+  box-shadow: 0 0 10px var(--light-color);
+  animation: holidayTwinkle 3s ease-in-out infinite;
+}
+
+.holiday-snowflake {
+  position: absolute;
+  top: -30px;
+  color: #d5efff;
+  text-shadow: 0 0 3px #569bd5;
+  opacity: 0.8;
+  animation: holidaySnow linear infinite;
+}
+  
+@keyframes holidayTwinkle {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes holidaySnow {
+  from {
+    transform: translateY(-30px) rotate(0deg);
+  }
+  to {
+    transform: translateY(110vh) rotate(180deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-light,
+  .holiday-snowflake {
+    animation: none;
+  }
+
+  .holiday-snowflake {
+    display: none;
+  }
+}
 </style>
 </head>
 <body>
@@ -241,5 +303,104 @@ setInterval(() => {
   if (currentDate !== dateString()) refresh();
 }, 60000);
 </script>
+ 
+<script>
+(function () {
+  const holidayStart = "2026-11-30";
+  const holidayEnd = "2026-12-18";
+
+  function updateHolidayTheme() {
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Los_Angeles",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date());
+
+    const active =
+      today >= holidayStart &&
+      today <= holidayEnd;
+
+    const existing =
+      document.getElementById("holiday-border");
+
+    if (!active) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    if (existing) return;
+
+    const border = document.createElement("div");
+    border.id = "holiday-border";
+    border.setAttribute("aria-hidden", "true");
+
+    const colors = [
+      "#ff4040",
+      "#38e875",
+      "#40baff",
+      "#ffd740",
+      "#c77dff"
+    ];
+
+    function addLight(x, y, index) {
+      const light = document.createElement("span");
+      light.className = "holiday-light";
+      light.style.left = x;
+      light.style.top = y;
+      light.style.transform = "translate(-50%, -50%)";
+      light.style.setProperty(
+        "--light-color",
+        colors[index % colors.length]
+      );
+      light.style.animationDelay =
+        -(index % 6) * 0.5 + "s";
+      border.appendChild(light);
+    }
+
+    // Lights across the top and bottom.
+    for (let i = 0; i < 48; i++) {
+      const x = (1 + i * 98 / 47) + "%";
+      addLight(x, "7px", i);
+      addLight(x, "calc(100% - 7px)", i + 2);
+    }
+
+    // Lights along both sides.
+    for (let i = 0; i < 24; i++) {
+      const y = (3 + i * 94 / 23) + "%";
+      addLight("7px", y, i);
+      addLight("calc(100% - 7px)", y, i + 3);
+    }
+
+    // Gentle snowfall along the outer edges.
+    for (let i = 0; i < 24; i++) {
+      const snow = document.createElement("span");
+      snow.className = "holiday-snowflake";
+      snow.textContent = "\u2744";
+
+      snow.style.left = i % 2 === 0
+        ? (0.2 + Math.random() * 0.7) + "%"
+        : (98.8 + Math.random() * 0.7) + "%";
+
+      snow.style.fontSize =
+        (10 + Math.random() * 8) + "px";
+
+      snow.style.animationDuration =
+        (12 + Math.random() * 10) + "s";
+
+      snow.style.animationDelay =
+        -(Math.random() * 22) + "s";
+
+      border.appendChild(snow);
+    }
+
+    document.body.appendChild(border);
+  }
+
+  updateHolidayTheme();
+  setInterval(updateHolidayTheme, 30000);
+})();
+</script>
+ 
 </body>
 </html>
