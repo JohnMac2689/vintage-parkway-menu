@@ -641,13 +641,164 @@ const foodLibrary = [
     ]
   ]
 ];
-function foodNormalize(s) { return String(s).toLowerCase().replace(/[’']/g, '').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim(); }
+
+// ADDITIONAL MEALVIEWER FOOD NAME MATCHES
+
+const extraFoodAliases = {
+  "maple-waffle.jpg": [
+    "Snack' n Waffle- Buttery Maple",
+    "Snack n Waffle Buttery Maple",
+    "Buttery Maple Waffle",
+    "Snack'n Buttery Maple Waffle"
+  ],
+  "assorted-cereal.jpg": [
+    "Assorted Cereal Bowl",
+    "Assorted Cereal",
+    "Cereal Bowl"
+  ],
+  "mozzarella-cheese-stick.jpg": [
+    "Mozzarella String Cheese",
+    "String Cheese",
+    "Mozzarella Cheese Stick"
+  ],
+  "bean-cheese-burrito.jpg": [
+    "Bean and Cheese Burrito",
+    "Bean & Cheese Burrito"
+  ],
+  "egg-potato-burrito.jpg": [
+    "Egg and Potato Burrito",
+    "Egg & Potato Burrito"
+  ],
+  "ham-cheese-croissant.jpg": [
+    "Ham and Cheese Croissant",
+    "Ham & Cheese Croissant"
+  ],
+  "turkey-cheese-hoagie.jpg": [
+    "Turkey and Cheese Hoagie",
+    "Turkey & Cheese Hoagie"
+  ],
+  "fish-fries.jpg": [
+    "Fish with Fries",
+    "Fish and Fries"
+  ],
+  "loaded-waffle.jpg": [
+    "Loaded Snack'n Waffle",
+    "Loaded Snack n Waffle"
+  ]
+};
+
+// ADD NEW NAMES TO EXISTING LIBRARY
+
+for (const entry of foodLibrary) {
+  if (extraFoodAliases[entry[0]]) {
+    entry[1].push(...extraFoodAliases[entry[0]]);
+  }
+}
+
+// IMPROVED FOOD NAME NORMALIZATION
+
+function foodNormalize(s) {
+  return String(s)
+    .toLowerCase()
+    .replace(/[’']/g, "")
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\b(fresh|homemade|and|with)\b/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// MATCH FOOD NAMES SAFELY
+
+function findFoodMatch(item) {
+  const key = foodNormalize(item);
+
+  if (!key) return null;
+
+  // Exact normalized match first
+  const exact = foodLibrary.find(entry =>
+    entry[1].some(alias =>
+      foodNormalize(alias) === key
+    )
+  );
+
+  if (exact) return exact;
+
+  // Match complete words regardless of order
+  const words = new Set(key.split(" "));
+  let bestMatch = null;
+  let bestScore = 0;
+
+  for (const entry of foodLibrary) {
+    for (const alias of entry[1]) {
+      const normalized = foodNormalize(alias);
+      if (!normalized) continue;
+
+      const aliasWords = [...new Set(
+        normalized.split(" ")
+      )];
+
+      if (aliasWords.length < 2) continue;
+
+      const matched = aliasWords.every(word =>
+        words.has(word)
+      );
+
+      if (matched && aliasWords.length > bestScore) {
+        bestMatch = entry;
+        bestScore = aliasWords.length;
+      }
+    }
+  }
+
+  return bestMatch;
+}
+
+// DISPLAY UP TO THREE DIFFERENT FOOD PICTURES
+
 function updatePhotos(meal, items) {
- const el=document.getElementById(meal+'-photos'); el.replaceChildren();
- const matches=[]; const seen=new Set();
- for(const item of (Array.isArray(items)?items:[])) {
- const key=foodNormalize(item); const entry=foodLibrary.find(e=>e[1].some(a=>foodNormalize(a)===key || foodNormalize('fresh '+a)===key));
- if(entry && !seen.has(entry[0])) {seen.add(entry[0]);matches.push(entry);}
- }
- for(const entry of matches.slice(0,3)) { const tile=document.createElement('div');tile.className='food-tile';const img=document.createElement('img');img.className='food-photo';img.src='/static/food-images/'+entry[0];img.alt='Illustrative photo: '+entry[1][0];img.onerror=()=>tile.remove();tile.append(img);el.append(tile); }
+  const el = document.getElementById(meal + "-photos");
+
+  if (!el) return;
+
+  el.replaceChildren();
+
+  const matches = [];
+  const seen = new Set();
+
+  for (const item of Array.isArray(items) ? items : []) {
+    const entry = findFoodMatch(item);
+
+    if (entry && !seen.has(entry[0])) {
+      seen.add(entry[0]);
+      matches.push(entry);
+    }
+  }
+
+  let nextIndex = 0;
+
+  function addNextPhoto() {
+    if (nextIndex >= matches.length) return;
+
+    const entry = matches[nextIndex++];
+    const tile = document.createElement("div");
+    tile.className = "food-tile";
+
+    const img = document.createElement("img");
+    img.className = "food-photo";
+    img.src = "/static/food-images/" + entry[0];
+    img.alt = "Illustrative photo: " + entry[1][0];
+
+    img.onerror = () => {
+      tile.remove();
+      if (tile.parentNode === null) addNextPhoto();
+    };
+
+    tile.append(img);
+    el.append(tile);
+  }
+
+  for (let i = 0; i < 3; i++) {
+    addNextPhoto();
+  }
 }
