@@ -642,6 +642,83 @@ const foodLibrary = [
   ]
 ];
 
+// EXPANDED FOOD PICTURE LIBRARY
+
+foodLibrary.push(
+  ["early-risers.jpg", [
+    "Early Risers",
+    "Early Riser"
+  ]],
+  ["breakfast-round.jpg", [
+    "Breakfast Round",
+    "Breakfast Rounds"
+  ]],
+  ["peach-yogurt-smoothie.jpg", [
+    "Peach Yogurt Smoothie",
+    "Peach Smoothie"
+  ]],
+  ["cinnamon-toast-crunch-bar.jpg", [
+    "Cinnamon Toast Crunch Bar",
+    "Cinnamon Toast Crunch Cereal Bar"
+  ]],
+  ["cocoa-puffs-bar.jpg", [
+    "Cocoa Puffs Bar",
+    "Cocoa Puffs Cereal Bar"
+  ]],
+  ["chicken-waffles.jpg", [
+    "Chicken and Waffles",
+    "Chicken & Waffles",
+    "Chicken Waffles"
+  ]],
+  ["pizza-crunchers.jpg", [
+    "Pizza Crunchers",
+    "Pizza Cruncher"
+  ]],
+  ["turkey-pizza-nada.jpg", [
+    "Turkey Pizza Nada",
+    "Turkey Pizza-Nada"
+  ]],
+  ["turkey-taco-nada.jpg", [
+    "Turkey Taco Nada",
+    "Turkey Taco-Nada"
+  ]],
+  ["beef-fiestada.jpg", [
+    "Beef Fiestada",
+    "Fiestada",
+    "Beef Fiestada Pizza"
+  ]],
+  ["mac-cheese-cornbread.jpg", [
+    "Macaroni and Cheese",
+    "Mac and Cheese",
+    "Mac & Cheese",
+    "Macaroni & Cheese with Cornbread",
+    "Mac and Cheese with Cornbread Muffin",
+    "Mac and Cheese with Cornbread Muffins",
+    "Mac and Cheese with Garlic Herb Breadstick"
+  ]],
+  ["dinner-roll.jpg", [
+    "Dinner Roll",
+    "Dinner Rolls"
+  ]],
+  ["pull-a-part.jpg", [
+    "Pull A Part",
+    "Pull-A-Part",
+    "Pull Apart",
+    "Cheese Pull Apart",
+    "Cheese Pull-A-Part"
+  ]],
+  ["cool-tropics-paradise-punch.jpg", [
+    "Cool Tropics Paradise Punch",
+    "Paradise Punch"
+  ]],
+  ["cool-tropics-razz-a-dazzle.jpg", [
+    "Cool Tropics Razz-A-Dazzle",
+    "Cool Tropics Razz A Dazzle",
+    "Razz-A-Dazzle"
+  ]]
+);
+
+
 // ADDITIONAL MEALVIEWER FOOD NAME MATCHES
 
 const extraFoodAliases = {
