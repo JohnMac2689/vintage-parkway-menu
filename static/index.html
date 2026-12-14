@@ -76,59 +76,69 @@ body{font-family:Arial,Helvetica,sans-serif;background:#f0f1f3;color:#202124}
   z-index: 9999;
   pointer-events: none;
   overflow: hidden;
-  box-sizing: border-box;
-  border: 5px solid #a5d8ff;
-  box-shadow:
-    inset 0 0 14px #dff6ff,
-    inset 0 0 5px #ffffff;
+  --holiday-inset: clamp(8px, 1vh, 12px);
+  box-shadow: inset 0 0 0 3px #0e5239, inset 0 0 13px #a9eaff;
+}
+
+.holiday-cord {
+  position: absolute;
+  inset: var(--holiday-inset);
+  z-index: 1;
+  border: 2px solid #174b36;
+  border-radius: 14px;
+  box-shadow: 0 0 1px 1px #d2edd4;
 }
 
 .holiday-light {
   position: absolute;
-  width: 11px;
-  height: 15px;
-  border-radius: 50%;
-  background: var(--light-color);
-  box-shadow: 0 0 10px var(--light-color);
-  animation: holidayTwinkle 3s ease-in-out infinite;
+  z-index: 2;
+  width: clamp(9px, 1vh, 13px);
+  height: clamp(14px, 1.65vh, 20px);
+  border-radius: 55% 55% 43% 43% / 70% 70% 36% 36%;
+  transform: translate(-50%, -50%) rotate(var(--bulb-angle, 0deg));
+  background: radial-gradient(ellipse at 37% 27%,
+    #fff 0%, #fff9 15%, transparent 38%), var(--light-color);
+  box-shadow: 0 0 2px #fff, 0 0 8px var(--light-color),
+    0 0 15px var(--light-color);
+  animation: holidayTwinkle 4.5s ease-in-out infinite;
+}
+
+.holiday-light::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: -2px;
+  height: 5px;
+  border-radius: 1px;
+  background: #174b36;
+  box-shadow: inset 0 -1px #0f3123;
 }
 
 .holiday-snowflake {
   position: absolute;
-  top: -30px;
-  color: #d5efff;
-  text-shadow: 0 0 3px #569bd5;
-  opacity: 0.8;
+  top: -48px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 1px 2px #28597d, 0 0 5px #79c7ff;
+  opacity: var(--flake-opacity, .7);
   animation: holidaySnow linear infinite;
 }
-  
+
 @keyframes holidayTwinkle {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.45;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: .68; }
 }
 
 @keyframes holidaySnow {
-  from {
-    transform: translateY(-30px) rotate(0deg);
-  }
-  to {
-    transform: translateY(110vh) rotate(180deg);
-  }
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(var(--flake-drift), 56vh, 0) rotate(65deg); }
+  100% { transform: translate3d(0, 112vh, 0) rotate(135deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .holiday-light,
-  .holiday-snowflake {
-    animation: none;
-  }
-
-  .holiday-snowflake {
-    display: none;
-  }
+  .holiday-light { animation: none; }
+  .holiday-snowflake { display: none; }
 }
 
 /* FOOD PICTURE DISCLAIMER */
@@ -359,62 +369,56 @@ setInterval(() => {
     border.id = "holiday-border";
     border.setAttribute("aria-hidden", "true");
 
-    const colors = [
-      "#ff4040",
-      "#38e875",
-      "#40baff",
-      "#ffd740",
-      "#c77dff"
-    ];
+    const cord = document.createElement("span");
+    cord.className = "holiday-cord";
+    border.appendChild(cord);
 
-    function addLight(x, y, index) {
+    const colors = ["#ff273e", "#13d96b", "#ffcb38", "#318bff", "#ff7a1b", "#22e68b"];
+
+    function addLight(x, y, index, angle) {
       const light = document.createElement("span");
       light.className = "holiday-light";
       light.style.left = x;
       light.style.top = y;
-      light.style.transform = "translate(-50%, -50%)";
-      light.style.setProperty(
-        "--light-color",
-        colors[index % colors.length]
-      );
-      light.style.animationDelay =
-        -(index % 6) * 0.5 + "s";
+      light.style.setProperty("--bulb-angle", angle + "deg");
+      light.style.setProperty("--light-color", colors[index % colors.length]);
+      light.style.animationDelay = -(index % 7) * 0.61 + "s";
       border.appendChild(light);
     }
 
-    // Lights across the top and bottom.
-    for (let i = 0; i < 48; i++) {
-      const x = (1 + i * 98 / 47) + "%";
-      addLight(x, "7px", i);
-      addLight(x, "calc(100% - 7px)", i + 2);
+    const near = "var(--holiday-inset)";
+    const far = "calc(100% - var(--holiday-inset))";
+
+    // Point the bulbs inward from the cord to keep them visible on the TV.
+    for (let i = 0; i < 32; i++) {
+      const x = (2 + i * 96 / 31) + "%";
+      const tilt = i % 2 ? 16 : -16;
+      addLight(x, near, i, 180 + tilt);
+      addLight(x, far, i + 2, tilt);
     }
 
-    // Lights along both sides.
-    for (let i = 0; i < 24; i++) {
-      const y = (3 + i * 94 / 23) + "%";
-      addLight("7px", y, i);
-      addLight("calc(100% - 7px)", y, i + 3);
+    for (let i = 0; i < 16; i++) {
+      const y = (5 + i * 90 / 15) + "%";
+      const tilt = i % 2 ? 14 : -14;
+      addLight(near, y, i + 1, 90 + tilt);
+      addLight(far, y, i + 3, -90 + tilt);
     }
 
-    // Gentle snowfall along the outer edges.
-    for (let i = 0; i < 24; i++) {
+    // Spread flakes across the whole screen, with fewer large flakes over menu text.
+    for (let i = 0; i < 32; i++) {
       const snow = document.createElement("span");
       snow.className = "holiday-snowflake";
-      snow.textContent = "\u2744";
+      snow.textContent = i % 4 === 0 ? "\u2745" : "\u2744";
 
-      snow.style.left = i % 2 === 0
-        ? (0.2 + Math.random() * 0.7) + "%"
-        : (98.8 + Math.random() * 0.7) + "%";
-
-      snow.style.fontSize =
-        (10 + Math.random() * 8) + "px";
-
-      snow.style.animationDuration =
-        (12 + Math.random() * 10) + "s";
-
-      snow.style.animationDelay =
-        -(Math.random() * 22) + "s";
-
+      const x = 1 + (i + Math.random()) * 98 / 32;
+      const duration = 13 + Math.random() * 13;
+      const edge = x < 12 || x > 88;
+      snow.style.left = x + "%";
+      snow.style.fontSize = (edge ? 23 + Math.random() * 15 : 16 + Math.random() * 10) + "px";
+      snow.style.animationDuration = duration + "s";
+      snow.style.animationDelay = -(i / 32) * duration + "s";
+      snow.style.setProperty("--flake-drift", ((i % 2 ? -1 : 1) * (12 + Math.random() * 26)) + "px");
+      snow.style.setProperty("--flake-opacity", edge ? ".88" : ".64");
       border.appendChild(snow);
     }
 
